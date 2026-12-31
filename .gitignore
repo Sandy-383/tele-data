@@ -1,0 +1,17 @@
+# built programs and tools
+.venv/
+build/
+dist/
+*.spec
+__pycache__/
+node_modules/
+.playwright-mcp/
+
+# laps, settings and driver keys never belong in the repository
+laps/
+demo/
+drivers.json
+driver_keys.*
+settings.json
+token.txt
+.dev.vars

@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>AMS2 Telemetry</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>AMS2 Telemetry</h1>
+    <nav id="menu" aria-label="Menu">
+      <button id="menu-races">Races</button>
+      <button id="menu-drivers">Driver analytics</button>
+      <button id="menu-champs">Championships</button>
+    </nav>
+    <div id="status" role="status">Connecting…</div>
+    <div id="sync"></div>
+    <button id="my-picture" hidden></button>
+    <button id="open-settings">Settings</button>
+    <button id="sign-out" hidden>Sign out</button>
+  </header>
+  <form id="sign-in" hidden>
+    <h2>Sign in</h2>
+    <label for="site-key">Your driver key, the same one as in the program</label>
+    <input id="site-key" type="password" autocomplete="current-password" required>
+    <p id="sign-in-error" role="alert"></p>
+    <button>Sign in</button>
+  </form>
+  <section id="gallery">
+    <div class="bar">
+      <h2>Races</h2>
+      <label for="track">Track</label>
+      <select id="track"></select>
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="new">Newest first</option><option value="old">Oldest first</option>
+        <option value="track">Track name</option><option value="drivers">Most drivers</option>
+      </select>
+    </div>
+    <div id="races"></div>
+  </section>
+  <section id="drivers-page" hidden>
+    <p id="no-drivers" class="hint">Nothing to show yet. It fills in after somebody finishes a lap.</p>
+    <div id="analytics">
+      <p id="no-ranks" class="hint">No ranking yet. It starts after a race in which two drivers each have 3 normal laps.</p>
+      <div id="standings">
+        <div class="board">
+          <div>
+            <h3>Driver ranking</h3>
+            <ol id="ranks"></ol>
+            <p class="hint">Rating out of 100. Point at a driver for their profile. Click drivers to compare them on the graph below.</p>
+          </div>
+          <div id="rank-leader" class="leaders"></div>
+        </div>
+        <div id="versus" class="box"></div>
+      </div>
+      <div id="rank-more">
+        <div id="rank-races" class="box scroll"></div>
+        <p id="rank-note" class="hint"></p>
+        <details>
+          <summary>How the rating works</summary>
+          <p>Six qualities are scored in every race and averaged, so racing more often does not raise the
+            rating; it only makes it more certain. Drivers are only compared with others in the same car
+            class, and need 3 normal laps in the race (not lap 1, a pit stop or a spin). A quality that was not recorded is left out, and the others count for more.</p>
+          <div id="rank-parts" class="box scroll"></div>
+        </details>
+      </div>
+      <div id="profile" role="tooltip" hidden></div>
+      <div class="bar">
+        <h2>One driver</h2>
+        <label for="a-driver">Driver</label>
+        <select id="a-driver"></select>
+      </div>
+      <div id="tiles"></div>
+      <div class="bar">
+        <h2>On one track</h2>
+        <label for="a-track">Track</label>
+        <select id="a-track"></select>
+        <span id="other-row"><label for="a-other">Compare with</label> <select id="a-other"></select></span>
+      </div>
+      <div id="ranking" class="box scroll"></div>
+      <p class="hint">Typical lap is the middle of the driver's normal laps; consistency is how far they usually are from it, so
+        smaller is steadier. Both need 3 normal laps: no race starts, pit stops, spins or shortcuts. All sessions count.</p>
+      <h3>Best lap against best lap</h3>
+      <p id="duel-note" class="hint"></p>
+      <div id="duel" hidden>
+        <div id="corner-part">
+          <p id="corner-text"></p>
+          <div id="corner-bars" class="box scroll"></div>
+        </div>
+        <div id="style" class="box scroll"></div>
+      </div>
+      <div id="history-part">
+        <h3>Sessions on this track</h3>
+        <div id="history" class="box scroll"></div>
+      </div>
+    </div>
+  </section>
+  <section id="champs-page" hidden>
+    <div class="bar">
+      <h2>Championships</h2>
+      <span id="c-pick"><label for="c-list">Show</label> <select id="c-list"></select></span>
+      <button id="c-start">Start a championship</button>
+    </div>
+    <p id="c-problem" role="alert"></p>
+    <p id="c-none">No championship yet. Start one whenever you like: every race you drive from then on counts by itself.</p>
+    <div id="c-body">
+      <h3 id="c-title"></h3>
+      <p id="c-about" class="hint"></p>
+      <p id="c-empty">No race has counted yet. The standings appear after the next race.</p>
+      <div id="c-board" class="board">
+        <div>
+          <h3>Driver standings</h3>
+          <ol id="c-rows"></ol>
+        </div>
+        <div id="c-leader" class="leaders"></div>
+      </div>
+      <details id="c-more">
+        <summary>Gaps, wins and podiums</summary>
+        <div id="c-standings" class="box scroll"></div>
+      </details>
+      <div id="c-races-part">
+        <h3>Race by race</h3>
+        <div id="c-races" class="box scroll"></div>
+        <p id="c-note" class="hint"></p>
+      </div>
+      <div id="c-buttons">
+        <button id="c-end"></button>
+        <button id="c-delete">Delete championship</button>
+      </div>
+    </div>
+  </section>
+  <dialog id="p-dialog">
+    <form id="p-form">
+      <h2>My picture</h2>
+      <p class="hint">The round part is shown beside your name. The whole photo is shown on the podium and when you lead. A photo with the background removed looks best there.</p>
+      <canvas id="p-canvas" width="256" height="256" tabindex="0" aria-label="Your picture. Drag it, or use the arrow keys, to move it."></canvas>
+      <div id="p-adjust" hidden>
+        <label for="p-zoom">Zoom (drag the picture to move it)</label>
+        <input id="p-zoom" type="range" min="1" max="4" step="0.01" value="1">
+      </div>
+      <label for="p-file">Choose a picture</label>
+      <input id="p-file" type="file" accept="image/*">
+      <div id="p-suit" hidden>
+        <div id="p-stage"><img id="p-whole" alt="Your whole photo on its background"></div>
+        <div>
+          <strong>Background</strong>
+          <p class="hint">It takes the colours of your suit. A black or white suit gets the colour of your car's maker. You can change it.</p>
+          <label for="p-top">Top</label><input id="p-top" type="color">
+          <label for="p-bottom">Bottom</label><input id="p-bottom" type="color">
+          <button type="button" id="p-match">Match my suit</button>
+        </div>
+      </div>
+      <p id="p-error" role="alert"></p>
+      <button id="p-save">Save picture</button>
+      <button type="button" id="p-remove">Remove my picture</button>
+      <button type="button" id="p-cancel">Cancel</button>
+    </form>
+  </dialog>
+  <dialog id="c-dialog">
+    <form id="c-form">
+      <h2>Start a championship</h2>
+      <label for="c-name">Name</label>
+      <input id="c-name" maxlength="60" required autocomplete="off">
+      <label for="c-from">First race</label>
+      <select id="c-from"></select>
+      <label for="c-points">Points for each place</label>
+      <select id="c-points">
+        <option value="f1">25, 18, 15, 12, 10, 8, 6, 4, 2, 1 (like Formula 1)</option>
+        <option value="close">10, 8, 6, 5, 4, 3, 2, 1 (closer together)</option>
+      </select>
+      <label class="tick"><input type="checkbox" id="c-bonus"> 1 extra point each for pole position and fastest lap</label>
+      <p id="c-error" role="alert"></p>
+      <button>Start championship</button>
+      <button type="button" id="c-cancel">Cancel</button>
+    </form>
+  </dialog>
+  <section id="race" hidden>
+    <button id="home">← All races</button>
+    <h2 id="race-title"></h2>
+    <p id="race-date" class="hint"></p>
+    <div id="tabs">
+      <button id="tab-session">Session view</button>
+      <button id="tab-telemetry">Telemetry <span id="picked"></span></button>
+    </div>
+    <div id="session">
+      <div id="side">
+        <div id="sessions" role="group" aria-label="Session"></div>
+        <div id="drivers" role="group" aria-label="Drivers shown"></div>
+        <button id="compare-best">Compare fastest laps</button>
+        <p class="hint">Click a lap time to add it to Telemetry, up to 5 laps.</p>
+      </div>
+      <div id="sheet">
+        <div id="poster" hidden></div>
+        <div id="pace" class="box">
+          <svg role="img" aria-label="Lap time of each driver on every lap. The same times are in the table below."></svg>
+          <div id="tip" hidden></div>
+          <label id="slow-row"><input type="checkbox" id="slow"> <span id="slow-text"></span></label>
+        </div>
+        <div id="times" class="box"></div>
+        <p id="times-note" class="hint"></p>
+        <div id="results" class="box"></div>
+      </div>
+    </div>
+  </section>
+  <main hidden>
+    <section id="view">
+      <form id="picker" hidden>
+        <label for="pick-driver">Driver</label>
+        <select id="pick-driver"></select>
+        <label for="pick-lap">Lap</label>
+        <select id="pick-lap"></select>
+        <button id="pick-add">Add lap</button>
+        <span class="hint" id="pick-hint"></span>
+      </form>
+      <p id="empty">No laps selected. Choose a driver and a lap above, or click lap times in Session view.</p>
+      <div id="content" hidden>
+        <div id="top">
+          <div id="cards"></div>
+          <canvas id="map" aria-label="Track map coloured by the fastest lap in each part"></canvas>
+        </div>
+        <div id="controls">
+          <button id="play">Play</button>
+          <button id="restart">Restart</button>
+          <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="Position in lap">
+          <span id="clock"></span>
+          <span id="where"></span>
+          <select id="rate" aria-label="Playback speed">
+            <option value="0.5">0.5x</option><option value="1" selected>1x</option>
+            <option value="2">2x</option><option value="4">4x</option>
+          </select>
+          <button id="reset" hidden>Reset zoom</button>
+          <span class="hint">Drag on a chart to zoom, double-click to reset.</span>
+        </div>
+        <div id="corners"></div>
+        <div id="charts"></div>
+      </div>
+    </section>
+  </main>
+  <dialog id="settings">
+    <form id="settings-form">
+      <h2>Settings</h2>
+      <label for="gameName">Your name in the game (optional, found automatically)</label>
+      <input id="gameName" autocomplete="off">
+      <label for="server">Server address (from the admin)</label>
+      <input id="server" type="url" placeholder="https://ams2-telemetry.example.workers.dev" autocomplete="off">
+      <label for="key">Your driver key</label>
+      <input id="key" type="password" autocomplete="off">
+      <p id="settings-error" role="alert"></p>
+      <button type="submit">Save settings</button>
+      <button type="button" id="close-settings">Cancel</button>
+    </form>
+  </dialog>
+  <script src="/app.js"></script>
+  <script src="/pictures.js"></script>
+  <script src="/ranking.js"></script>
+  <script src="/analytics.js"></script>
+  <script src="/championship.js"></script>
+</body>
+</html>
