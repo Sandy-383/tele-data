@@ -16,6 +16,7 @@ STATIC = {
     "/pictures.js": ("pictures.js", "text/javascript; charset=utf-8"),
     "/championship.js": ("championship.js", "text/javascript; charset=utf-8"),
     "/style.css": ("style.css", "text/css; charset=utf-8"),
+    "/logo.svg": ("logo.svg", "image/svg+xml"),
 }
 LAP_PATH = re.compile(r"^/api/laps/([0-9-]+)$")
 TRACK_PATH = re.compile(r"^/api/track/([0-9-]+)$")

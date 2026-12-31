@@ -1,3 +1,5 @@
+<img src="ams2tel/web/logo.svg" alt="" width="72">
+
 # AMS2 Telemetry
 
 Records your laps in **Automobilista 2** and compares them with your friends' laps: speed, time
